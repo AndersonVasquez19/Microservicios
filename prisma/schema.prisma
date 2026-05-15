@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+model Producto {
+  id          Int          @id @default(autoincrement())
+  nombre      String
+  descripcion String?
+  precio      Decimal      @db.Decimal(10, 2)
+  stock       Int
+  createdAt   DateTime     @default(now())
+  ventas      ItemVenta[]
+}
+
+model Venta {
+  id        Int         @id @default(autoincrement())
+  fecha     DateTime    @default(now())
+  total     Decimal     @db.Decimal(10, 2)
+  items     ItemVenta[]
+}
+
+model ItemVenta {
+  id         Int      @id @default(autoincrement())
+  venta      Venta    @relation(fields: [ventaId], references: [id])
+  ventaId    Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+  productoId Int
+  cantidad   Int
+}
